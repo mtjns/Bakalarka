@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention, step by step</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #1b1b19; --panel: #262624; --text: #ecebe6; --muted: #a3a198; --line: #3d3c38;
+    --accent: #85B7EB; --accent-bg: #0C447C; --accent-text: #B5D4F4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 16px; font-weight: 500; margin: 28px 0 8px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+  .t  { font-size: 14px; fill: var(--text); }
+  .th { font-size: 14px; font-weight: 500; fill: var(--text); }
+  .ts { font-size: 12px; fill: var(--muted); }
+  .box { fill: var(--panel); stroke: var(--line); stroke-width: 0.5; }
+  .trained { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 0.8; }
+  .trained-t { font-size: 14px; font-weight: 500; fill: var(--accent-text); }
+  .trained-s { font-size: 12px; fill: var(--accent-text); }
+  .leader { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  .arr { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .controls { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .controls label { display: flex; align-items: center; gap: 12px; }
+  .controls .name { min-width: 150px; }
+  .controls output { min-width: 52px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .check { gap: 8px !important; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 0.5px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 500; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  .note { font-size: 14px; }
+  #hit { touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Attention, step by step</h1>
+  <p>One query attends to four context items. Everything on the page is computed live from the real attention formula.</p>
+
+  <h2>Where q, k and v come from</h2>
+  <svg viewBox="0 0 680 160" role="img" aria-label="Pipeline: inputs go through W_Q, W_K and W_V to give q, k and v; q and k give the weights alpha; alpha and v give the output.">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <rect class="box" x="10" y="12" width="96" height="36" rx="6"/>
+    <text class="t" x="58" y="30" text-anchor="middle" dominant-baseline="central">x query</text>
+    <rect class="box" x="10" y="62" width="96" height="36" rx="6"/>
+    <text class="t" x="58" y="80" text-anchor="middle" dominant-baseline="central">x context</text>
+    <rect class="box" x="10" y="112" width="96" height="36" rx="6"/>
+    <text class="t" x="58" y="130" text-anchor="middle" dominant-baseline="central">x context</text>
+
+    <line class="arr" x1="108" y1="30" x2="142" y2="30" marker-end="url(#arrow)"/>
+    <line class="arr" x1="108" y1="80" x2="142" y2="80" marker-end="url(#arrow)"/>
+    <line class="arr" x1="108" y1="130" x2="142" y2="130" marker-end="url(#arrow)"/>
+
+    <rect class="trained" x="144" y="12" width="76" height="36" rx="6"/>
+    <text class="trained-t" x="182" y="30" text-anchor="middle" dominant-baseline="central">W_Q</text>
+    <rect class="trained" x="144" y="62" width="76" height="36" rx="6"/>
+    <text class="trained-t" x="182" y="80" text-anchor="middle" dominant-baseline="central">W_K</text>
+    <rect class="trained" x="144" y="112" width="76" height="36" rx="6"/>
+    <text class="trained-t" x="182" y="130" text-anchor="middle" dominant-baseline="central">W_V</text>
+
+    <line class="arr" x1="222" y1="30" x2="256" y2="30" marker-end="url(#arrow)"/>
+    <line class="arr" x1="222" y1="80" x2="256" y2="80" marker-end="url(#arrow)"/>
+    <line class="arr" x1="222" y1="130" x2="256" y2="130" marker-end="url(#arrow)"/>
+
+    <rect class="box" x="258" y="12" width="64" height="36" rx="6"/>
+    <text class="th" x="290" y="30" text-anchor="middle" dominant-baseline="central">q</text>
+    <rect class="box" x="258" y="62" width="64" height="36" rx="6"/>
+    <text class="th" x="290" y="80" text-anchor="middle" dominant-baseline="central">k</text>
+    <rect class="box" x="258" y="112" width="64" height="36" rx="6"/>
+    <text class="th" x="290" y="130" text-anchor="middle" dominant-baseline="central">v</text>
+
+    <line class="arr" x1="324" y1="30" x2="378" y2="50" marker-end="url(#arrow)"/>
+    <line class="arr" x1="324" y1="80" x2="378" y2="60" marker-end="url(#arrow)"/>
+    <rect class="box" x="380" y="30" width="130" height="42" rx="6"/>
+    <text class="th" x="445" y="45" text-anchor="middle" dominant-baseline="central">weights α</text>
+    <text class="ts" x="445" y="61" text-anchor="middle" dominant-baseline="central">softmax(q·k / √d)</text>
+
+    <line class="arr" x1="512" y1="58" x2="566" y2="90" marker-end="url(#arrow)"/>
+    <line class="arr" x1="324" y1="130" x2="566" y2="130" marker-end="url(#arrow)"/>
+    <rect class="box" x="568" y="76" width="104" height="66" rx="6"/>
+    <text class="th" x="620" y="100" text-anchor="middle" dominant-baseline="central">output</text>
+    <text class="ts" x="620" y="118" text-anchor="middle" dominant-baseline="central">Σ α · v</text>
+  </svg>
+  <p class="note">Blue boxes are the learned parameters (the <code>nn.Linear</code> weights). The grey boxes are computed fresh from the inputs every time.</p>
+
+  <h2>The calculation, with numbers</h2>
+  <svg id="main" viewBox="0 0 680 392" role="img" aria-label="Three panels: query and keys, scores to softmax weights, and values mixed into an output inside their convex hull.">
+    <rect class="box" x="20" y="20" width="200" height="350" rx="12"/>
+    <rect class="box" x="250" y="20" width="180" height="350" rx="12"/>
+    <rect class="box" x="460" y="20" width="200" height="350" rx="12"/>
+    <text class="th" x="120" y="44" text-anchor="middle">1. Query and keys</text>
+    <text class="ts" x="120" y="62" text-anchor="middle">Match = dot product</text>
+    <text class="th" x="340" y="44" text-anchor="middle">2. Scores to weights</text>
+    <text class="ts" x="340" y="62" text-anchor="middle" id="subB">softmax(q · k / √d)</text>
+    <text class="th" x="560" y="44" text-anchor="middle">3. Mix the values</text>
+    <text class="ts" x="560" y="62" text-anchor="middle">out = Σ α · v</text>
+    <line class="arr" x1="222" y1="195" x2="248" y2="195" marker-end="url(#arrow)"/>
+    <line class="arr" x1="432" y1="195" x2="458" y2="195" marker-end="url(#arrow)"/>
+    <text class="ts" x="120" y="352" text-anchor="middle">Bigger dot = more attention</text>
+    <text class="ts" x="560" y="352" text-anchor="middle">Dashed hull = convex hull of v</text>
+    <g id="gA"></g><g id="gB"></g><g id="gC"></g>
+    <rect id="hit" x="20" y="70" width="200" height="270" fill="transparent"/>
+  </svg>
+  <p class="note" style="margin-top:8px">Drag or click inside panel 1 to move the query, or use the sliders.</p>
+
+  <div class="controls">
+    <label><span class="name">Query direction</span>
+      <input type="range" id="ang" min="0" max="359" step="1" value="60"><output id="angv"></output></label>
+    <label><span class="name">Query length ‖q‖</span>
+      <input type="range" id="len" min="0" max="5" step="0.1" value="2"><output id="lenv"></output></label>
+    <label class="check"><input type="checkbox" id="scale" checked> Divide scores by √d (here d = 2)</label>
+  </div>
+
+  <h2>The same numbers as a table</h2>
+  <table>
+    <thead><tr><th>Item</th><th>score s</th><th>exp(s)</th><th>weight α</th></tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot><tr><td>Total</td><td></td><td id="sumE"></td><td id="sumA"></td></tr></tfoot>
+  </table>
+  <p class="note" style="margin-top:8px">The softmax divides each exp(s) by the total, which is why the weights always sum to 1.</p>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const cols = ["#7F77DD", "#1D9E75", "#D85A30", "#BA7517"];
+const sub = ["₁", "₂", "₃", "₄"];
+const keyAng = [30, 110, 200, 300];
+const vals = [[-0.9, 0.5], [0.2, 0.95], [0.95, -0.1], [-0.3, -0.85]];
+const D = 2;
+const AX = 120, AY = 215, AR = 70, PIX = 18, LMAX = 5;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function txt(s, cls, x, y, anchor, parent) {
+  const t = el("text", { class: cls, x: x, y: y, "text-anchor": anchor, "dominant-baseline": "central" }, parent);
+  t.textContent = s;
+  return t;
+}
+function hull(pts) {
+  const p = pts.map(v => [v[0], v[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+const fmt = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+
+function render() {
+  const th = +$("ang").value, L = +$("len").value, useScale = $("scale").checked;
+  $("angv").textContent = th + "°";
+  $("lenv").textContent = L.toFixed(1);
+  $("subB").textContent = useScale ? "softmax(q · k / √d)" : "softmax(q · k)";
+  const rad = th * Math.PI / 180;
+  const q = [L * Math.cos(rad), L * Math.sin(rad)];
+  const keys = keyAng.map(a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
+  const s = keys.map(k => (q[0] * k[0] + q[1] * k[1]) / (useScale ? Math.sqrt(D) : 1));
+  const m = Math.max(...s);
+  const e = s.map(v => Math.exp(v - m));
+  const z = e.reduce((x, y) => x + y, 0);
+  const a = e.map(v => v / z);
+  const out = [0, 0];
+  vals.forEach((v, j) => { out[0] += a[j] * v[0]; out[1] += a[j] * v[1]; });
+
+  const A = $("gA"), B = $("gB"), C = $("gC");
+  A.innerHTML = ""; B.innerHTML = ""; C.innerHTML = "";
+
+  el("circle", { class: "leader", cx: AX, cy: AY, r: AR, fill: "none" }, A);
+  el("line", { class: "leader", x1: AX - 92, y1: AY, x2: AX + 92, y2: AY }, A);
+  el("line", { class: "leader", x1: AX, y1: AY - 92, x2: AX, y2: AY + 92 }, A);
+  keys.forEach((k, j) => {
+    const x = AX + k[0] * AR, y = AY - k[1] * AR;
+    el("line", { x1: AX, y1: AY, x2: x, y2: y, stroke: cols[j], "stroke-width": 1, opacity: 0.4 }, A);
+    el("circle", { cx: x, cy: y, r: 5 + 14 * a[j], fill: cols[j], opacity: 0.9 }, A);
+    txt("k" + sub[j], "ts", AX + k[0] * (AR + 26), AY - k[1] * (AR + 26), "middle", A);
+  });
+  const qx = AX + q[0] * PIX, qy = AY - q[1] * PIX;
+  if (L > 0.05) {
+    el("line", { x1: AX, y1: AY, x2: qx, y2: qy, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-linecap": "round", "marker-end": "url(#arrow)" }, A);
+  }
+  el("circle", { cx: qx, cy: qy, r: 5, fill: "var(--accent)" }, A);
+  txt("q", "th", AX + Math.cos(rad) * (L * PIX + 14), AY - Math.sin(rad) * (L * PIX + 14), "middle", A);
+
+  s.forEach((v, j) => {
+    const y0 = 112 + 56 * j;
+    el("circle", { cx: 268, cy: y0, r: 5, fill: cols[j] }, B);
+    txt("s" + sub[j] + " = " + fmt(v), "ts", 280, y0, "start", B);
+    txt("α" + sub[j] + " = " + a[j].toFixed(2), "th", 418, y0, "end", B);
+    el("rect", { x: 262, y: y0 + 12, width: 156, height: 14, rx: 3, fill: "var(--line)" }, B);
+    el("rect", { x: 262, y: y0 + 12, width: Math.max(2, 156 * a[j]), height: 14, rx: 3, fill: cols[j] }, B);
+  });
+  txt("Weights sum to " + a.reduce((x, y) => x + y, 0).toFixed(2), "ts", 340, 352, "middle", B);
+
+  const cx = 560, cy = 215, cs = 75;
+  const px = v => cx + v[0] * cs, py = v => cy - v[1] * cs;
+  const h = hull(vals);
+  el("polygon", { points: h.map(v => px(v) + "," + py(v)).join(" "), fill: "var(--line)", "fill-opacity": 0.6, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "4 3" }, C);
+  vals.forEach((v, j) => {
+    el("line", { x1: px(out), y1: py(out), x2: px(v), y2: py(v), stroke: cols[j], "stroke-width": 0.5 + 6 * a[j], opacity: 0.55, "stroke-linecap": "round" }, C);
+  });
+  vals.forEach((v, j) => {
+    el("circle", { cx: px(v), cy: py(v), r: 6, fill: cols[j] }, C);
+    const n = Math.hypot(v[0], v[1]);
+    txt("v" + sub[j], "ts", px(v) + v[0] / n * 17, py(v) - v[1] / n * 17, "middle", C);
+  });
+  el("circle", { cx: px(out), cy: py(out), r: 7, fill: "var(--text)", stroke: "var(--panel)", "stroke-width": 2 }, C);
+  txt("out", "th", px(out), py(out) + 20, "middle", C);
+
+  $("rows").innerHTML = s.map((v, j) =>
+    `<tr><td><span class="dot" style="background:${cols[j]}"></span>item ${j + 1}</td>` +
+    `<td>${fmt(v)}</td><td>${(e[j] * Math.exp(m)).toFixed(2)}</td><td>${a[j].toFixed(3)}</td></tr>`).join("");
+  $("sumE").textContent = e.reduce((x, y, j) => x + y * Math.exp(m), 0).toFixed(2);
+  $("sumA").textContent = a.reduce((x, y) => x + y, 0).toFixed(3);
+}
+
+const svg = $("main");
+let dragging = false;
+function setFromPointer(ev) {
+  const p = svg.createSVGPoint();
+  p.x = ev.clientX; p.y = ev.clientY;
+  const c = p.matrixTransform(svg.getScreenCTM().inverse());
+  const dx = c.x - AX, dy = AY - c.y;
+  let ang = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
+  if (ang < 0) ang += 360;
+  $("ang").value = ang % 360;
+  $("len").value = Math.min(LMAX, Math.round(Math.hypot(dx, dy) / PIX * 10) / 10);
+  render();
+}
+$("hit").addEventListener("pointerdown", ev => { dragging = true; $("hit").setPointerCapture(ev.pointerId); setFromPointer(ev); });
+$("hit").addEventListener("pointermove", ev => { if (dragging) setFromPointer(ev); });
+$("hit").addEventListener("pointerup", () => { dragging = false; });
+$("hit").addEventListener("pointercancel", () => { dragging = false; });
+["ang", "len", "scale"].forEach(id => $(id).addEventListener("input", render));
+render();
+</script>
+</body>
+</html>

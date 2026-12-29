@@ -1,0 +1,248 @@
+\documentclass[a4paper,oneside,12pt]{book}
+%% === required packages:
+\usepackage[T1]{fontenc}    % font encoding
+\usepackage[utf8]{inputenc} % input files are UTF-8
+
+\usepackage{fvextra}  % must be loaded before csquotes
+\usepackage[autostyle]{csquotes} % use \enquote{...} for quotation marks
+%% citations (BibLaTeX):
+\usepackage[style=iso-numeric]{biblatex} % numbered citations like "[1]"; iso-authoryear prints "(surname, year)" instead
+\DeclareLanguageMapping{british}{english-iso} % the ISO 690 style has no British-specific file
+%\usepackage[authoryear]{natbib}
+\addbibresource{literature.bib} % change the .bib file name here
+
+\usepackage[czech,british]{babel} % the last one listed is the main language; czech is for the Czech abstract
+
+\usepackage{pdfpages} % includes the assignment and declaration PDFs
+
+\usepackage[a4paper, hmarginratio=1:1]{geometry} % page size and margins
+
+%% === useful packages:
+\usepackage[dvipsnames]{xcolor} % colours
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks = true, % coloured links ("hidelinks" removes both colour and frame)
+    linkcolor = RedViolet, % internal links (\ref, \pageref, \eqref)
+    citecolor = RedViolet, % citations
+    urlcolor = RoyalBlue,  % URLs
+    filecolor = RoyalBlue, % file links
+}
+\usepackage{graphicx} % images
+\graphicspath{{obrazky/}} % image folder
+%\usepackage{epsfig} % EPS vector images
+
+%\usepackage{float}   % more options for placing figures
+%\usepackage{caption} % customise captions
+
+\usepackage{booktabs} % nicer tables
+%\usepackage{tabularx}  % alternative table packages
+%\usepackage{tabu}
+%\usepackage{longtable} % tables spanning several pages
+
+\usepackage{minted}  % code listings
+%\usepackage{listings} % alternative for code listings
+
+\usepackage{amsmath} % maths typesetting
+%\usepackage{color}
+%\usepackage{fancybox} % fancier boxes
+%\usepackage{index}    % needed for an index made with makeindex
+%\newindex{default}{idx}{ind}{Index}
+
+
+\topmargin=-15mm      % slightly smaller top margin
+\textwidth=150mm      % text width
+\textheight=240mm     % text height
+
+\widowpenalty=1000 % discourages widows (last line of a paragraph alone at the top of a page)
+\clubpenalty=1000 % discourages orphans (first line of a paragraph alone at the bottom of a page)
+\brokenpenalty=1000 % discourages a page break after a hyphenated line
+
+\pagenumbering{arabic} % arabic page numbers
+\pagestyle{plain}      % page number at the bottom centre
+
+\parindent=0pt % no indent on the first line of a paragraph
+\parskip=7pt   % space between paragraphs
+
+\newcommand{\ti}{\textit} % shortcut for italics
+\newcommand{\tb}{\textbf} % shortcut for bold
+
+
+%% --- macros ("constants") used throughout the thesis --- %%
+% After an abbreviation in mid-sentence, write ".\ " so it does not get end-of-sentence spacing.
+\newcommand{\cvut}{Czech Technical University in Prague}
+\newcommand{\fjfi}{Faculty of Nuclear Sciences and Physical Engineering}
+\newcommand{\katedra}{Department of Mathematics}
+\newcommand{\program}{Mathematical Engineering}
+\newcommand{\spec}{Mathematical Informatics}
+
+\newcommand{\druh}{Bachelor's Thesis}
+
+% Czech versions, used only on the Czech half of the abstract page
+\newcommand{\specCZ}{Matematická informatika}
+\newcommand{\programCZ}{Matematické inženýrství}
+\newcommand{\druhCZ}{Bakalářská práce}
+\newcommand{\pracovisteVedCZ}{Centrum umělé inteligence, Fakulta elektrotechnická, České vysoké učení technické v~Praze}
+
+\newcommand{\logoCVUT}{\includegraphics{symbol_cvut_konturova_verze_cb.pdf}} % CTU logo; other variants: https://www.cvut.cz/logo-a-graficky-manual
+
+% exactly as written in the assignment:
+\newcommand{\nazevcz}{Prior-Data Fitted Networks pro netabulární data}  % Czech title
+\newcommand{\nazeven}{Prior-Data Fitted Networks for non-tabular data}  % English title
+\newcommand{\autor}{Matěj Jansa}
+\newcommand{\vedouci}{prof.\ Ing.\ Václav Šmídl, Ph.D.} % supervisor, with titles
+\newcommand{\pracovisteVed}{Artificial Intelligence Center, Faculty of Electrical Engineering, \cvut} % supervisor's workplace
+
+\newcommand{\rok}{2027}  % year of submission (not the academic year)
+\newcommand{\kde}{Prague}
+
+\newcommand{\klicova}{Klíčová slova} % 3-5 keywords in Czech
+\newcommand{\keyword}{Keywords}      % 3-5 keywords in English
+\newcommand{\abstrCZ}{Popis práce česky.} % Czech abstract: one paragraph, no citations or references
+\newcommand{\abstrEN}{Abstract in English.} % English abstract: at least 7 sentences and 80 words, usually 150-300 words; both abstracts and keywords must fit on ONE page
+
+
+\newcommand{\podekovani}{I would like to thank ... for ...}
+
+
+\begin{document}
+%%%%%%%%%%%% TITLE PAGE -- generated from the macros above %%%%%%%%%%%%
+\thispagestyle{empty}
+
+\begin{center}
+    {\Large \textsc{\cvut}\\[4mm] \textsc{\fjfi}}\par
+    \vspace{4mm}
+	\tb{\katedra} \par\vspace{3mm}
+
+    \begin{tabular}{l}
+		\tb{Study programme: \program}\\
+		\tb{Specialisation: \spec}\\
+    \end{tabular}
+
+   \vspace{10mm} \logoCVUT \vspace{15mm}
+
+   {\huge \tb{\nazeven}\par}
+   \vspace{5mm}
+   {\huge \tb{\nazevcz}\par}
+
+   \vspace{15mm}
+   {\Large \MakeUppercase{\druh}}
+
+   \vfill
+   {\large
+    \begin{tabular}{ll}
+    Author: & \autor\\
+    Supervisor: & \vedouci\\
+    Year: & \rok
+    \end{tabular}
+   }
+\end{center}
+
+%%%%%%%%%%%% ASSIGNMENT -- downloaded from KOS %%%%%%%%%%%%
+\newpage  % DO NOT TOUCH
+\thispagestyle{empty} % DO NOT TOUCH
+
+\includepdf[pages={1,2}]{kos/_KOS_zadani.pdf}
+% If the compiler drops the date and electronic signatures, replace these pages in the final PDF with a tool that adds no watermark.
+
+
+%%%%%%%%%%%% DECLARATION -- downloaded from KOS %%%%%%%%%%%%
+\newpage % DO NOT TOUCH
+\thispagestyle{empty}  % DO NOT TOUCH
+
+\includepdf[pages={1}]{kos/_KOS_prohlaseni.pdf} % includes the AI-use statement; download it as close to submission as possible
+
+
+%%%%%%%%%%%% ACKNOWLEDGEMENTS -- this page is optional %%%%%%%%%%%%
+\newpage
+\thispagestyle{empty}
+
+~
+\vfill % empty space
+
+\tb{Acknowledgements}
+
+\vspace{1em}
+\podekovani
+\begin{flushright}
+\autor
+\end{flushright}  % <------- end of the acknowledgements page
+
+
+%%%%%%%%%%%% ABSTRACT PAGE -- generated from the macros above %%%%%%%%%%%%
+\newpage   % DO NOT TOUCH
+\thispagestyle{empty}   % DO NOT TOUCH
+
+% helper definitions (do not touch the next 8 lines)
+\newbox\odstavecbox
+\newlength\vyskaodstavce
+\newcommand\odstavec[2]{%
+    \setbox\odstavecbox=\hbox{%
+         \parbox[t]{#1}{#2\vrule width 0pt depth 4pt}}%
+    \global\vyskaodstavce=\dp\odstavecbox
+    \box\odstavecbox}
+\newcommand{\delka}{120mm} % width of the text in the 2nd table column
+
+\begin{tabular}{ll}
+  {\em Název práce:} & ~ \\
+  \multicolumn{2}{l}{\odstavec{\textwidth}{\bf \nazevcz}} \\[1em]
+  {\em Autor:} & \autor \\[1em]
+  {\em Studijní program:} & \programCZ \\
+  {\em Specializace:} & \specCZ \\
+  {\em Druh práce:} & \druhCZ \\[1em]
+  {\em Vedoucí práce:} & \odstavec{\delka}{\vedouci\\ \pracovisteVedCZ} \\
+  {\em Konzultant:} & --
+ \\[1em]
+  \multicolumn{2}{l}{\odstavec{\textwidth}{{\em Abstrakt:} ~ \foreignlanguage{czech}{\frenchspacing\abstrCZ}}} \\[1em]
+  {\em Klíčová slova:} & \odstavec{\delka}{\klicova} \\[2em]
+
+  {\em Title:} & ~\\
+  \multicolumn{2}{l}{\odstavec{\textwidth}{\bf \nazeven}}\\[1em]
+  {\em Author:} & \autor \\[1em]
+  \multicolumn{2}{l}{\odstavec{\textwidth}{{\em Abstract:} ~ \abstrEN  }} \\[1em]
+  {\em Keywords:} & \odstavec{\delka}{\keyword}
+\end{tabular}
+
+
+
+%%%%%%%%%%%% TABLE OF CONTENTS -- generated automatically %%%%%%%%%%%%
+\newpage  % DO NOT TOUCH
+\parskip=0pt
+\tableofcontents % DO NOT TOUCH
+\parskip=7pt
+\newpage % DO NOT TOUCH
+
+
+%--------------------------------------------------------
+%|              The thesis text starts here             |
+%--------------------------------------------------------
+
+\chapter*{Introduction} % DO NOT TOUCH
+\addcontentsline{toc}{chapter}{Introduction} % DO NOT TOUCH
+%
+\input{kapitoly/uvod.tex}
+
+
+\input{kapitoly/kapitola1.tex} % add more chapters with further \input lines
+
+
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion} % DO NOT TOUCH
+%
+\input{kapitoly/zaver.tex}
+
+
+%%%%%%%%%%%% BIBLIOGRAPHY %%%%%%%%%%%%
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography} % DO NOT TOUCH
+
+\printbibliography[title={Bibliography}]
+
+
+%%%%%%%%%%%% APPENDICES %%%%%%%%%%%%
+\newpage % DO NOT TOUCH
+\addcontentsline{toc}{chapter}{Appendices} % DO NOT TOUCH
+\appendix % DO NOT TOUCH -- switches from chapters to appendices
+
+\input{prilohy/priloha_A.tex} % add more appendices with further \input lines
+
+\end{document} % DO NOT TOUCH
